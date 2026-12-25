@@ -1,0 +1,28 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Generated audio & vector database artifacts
+downloaded_audio/
+vector_db/
+*_converted.wav
+*_chunk_*.wav
+*_sv_*.wav
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
