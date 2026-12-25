@@ -3,6 +3,8 @@ from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.documents import Document
 import os
+import shutil
+import sqlite3
 
 CHROMA_DIR = 'vector_db'
 COLLECTION_NAME = 'meeting_transcript'
@@ -13,6 +15,24 @@ def get_embeddings():
         model_name=EMBEDDING_MODEL,
         model_kwargs={"device": "cpu"}
     )
+
+
+def _prune_orphaned_segments(persist_dir: str = CHROMA_DIR) -> None:
+    """Remove orphaned HNSW segment directories not referenced in chroma.sqlite3."""
+    sqlite_path = os.path.join(persist_dir, "chroma.sqlite3")
+    if not os.path.exists(sqlite_path):
+        return
+    try:
+        conn = sqlite3.connect(sqlite_path)
+        active_ids = {row[0] for row in conn.execute("SELECT id FROM segments").fetchall()}
+        conn.close()
+    except Exception:
+        return
+    for entry in os.listdir(persist_dir):
+        full_path = os.path.join(persist_dir, entry)
+        if os.path.isdir(full_path) and entry not in active_ids:
+            shutil.rmtree(full_path, ignore_errors=True)
+
 
 def build_vector_store(transcript: str) -> Chroma:
     print("Building Vector Store")
@@ -47,6 +67,7 @@ def build_vector_store(transcript: str) -> Chroma:
         collection_name=COLLECTION_NAME,
         persist_directory=CHROMA_DIR,
     )
+    _prune_orphaned_segments(CHROMA_DIR)
     return vector_store
 
 def load_vector_store() -> Chroma:

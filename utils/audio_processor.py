@@ -38,6 +38,7 @@ def download_youtube_audio(url: str) -> str:
                 "preferredquality": "192",
             }
         ],
+        "postprocessor_args": ["-ac", "1", "-ar", "16000"],
         "extractor_args": {
             "youtube": {
                 "player_client": ["mweb", "web", "android"]

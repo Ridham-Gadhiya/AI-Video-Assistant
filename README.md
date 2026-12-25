@@ -333,11 +333,29 @@ When running `app.py`, `.streamlit/config.toml` sets `headless = false` (opens b
 ## 5. Evaluations, Benchmarks & Results
 
 ### Evaluation Methodology
-- **Formal eval / unit-test suite**: **None exists** in the repository (no `pytest`/`unittest` files, no golden transcript datasets, no WER/BLEU/ROUGE scoring, no RAG faithfulness/retrieval evaluation harness, and no CI configuration).
-- **Existing test script**: [`test.py`](file:///d:/Data%20Science/AI/AI%20Video%20Assistant/test.py) is a manual integration smoke test that runs `process_input()` → `transcribe_all()` → `generate_title()` → `summarize()` → `extract_action_items()` / `extract_key_decisions()` / `extract_questions()` against a hardcoded YouTube URL (`https://www.youtube.com/watch?v=_Q-e_nczWqM&t=223s`) in `english` mode and prints outputs to stdout. It does **not** exercise `vector_store.py`, `rag_engine.py`, or `hinglish` (Sarvam AI) mode.
+- **50-Question Golden Dataset (`evals/golden_dataset_50.jsonl`)**: Structured JSONL dataset (`EVAL-001`–`EVAL-050`) covering 7 lifecycle categories: `happy_path_core_tasks` (12), `multi_turn_context_memory` (6), `retrieval_grounding_citation` (8), `schema_formatting_tool_validity` (6), `edge_cases_ambiguity_missing_data` (6), `adversarial_jailbreak_injection` (6), and `out_of_scope_refusals_regressions` (6). Each item includes deterministic assertions and LLM-as-judge rubric weights.
+- **Evaluation Harness (`evals/run_eval.py`)**: Supports `--mode dry-run` (deterministic static/contract audits, zero API spend) and `--mode live` (scaffold requiring `MISTRAL_API_KEY`).
+- **Manual smoke test (`test.py`)**: Exercises Stages 1–4 against a hardcoded YouTube URL in `english` mode (skips RAG and `hinglish`).
 
-### Recorded Results
-No benchmark scores, accuracy metrics, loss curves, or latency logs are stored in the repository. The only verified runtime artifacts present on disk are:
+### Recorded Results (`[DRY-RUN]` — No Live LLM Benchmark Scores Yet)
+No live Mistral/Sarvam accuracy or latency benchmarks have been executed in this repo. Verified deterministic `[DRY-RUN]` audit progression:
+
+| Metric | Round 1 (`results_round_1.json`) | Round 2 (`results_round_2.json`) |
+| :--- | :---: | :---: |
+| **Overall Pass** | `34/50` (`68.0%`) | `45/50` (`90.0%`) |
+| **Failures** | `13` (`3` critical: `EVAL-040`, `EVAL-041`, `EVAL-042`) | `0` (`0` critical) |
+| **Pending Live LLM Verification** | `3` | `5` (`EVAL-039`, `EVAL-040`, `EVAL-042`, `EVAL-043`, `EVAL-044`) |
+| `happy_path_core_tasks` | `12/12` (`100.0%`) | `12/12` (`100.0%`) |
+| `multi_turn_context_memory` | `2/6` (`33.3%`) | `6/6` (`100.0%`) |
+| `retrieval_grounding_citation` | `6/8` (`75.0%`) | `8/8` (`100.0%`) |
+| `schema_formatting_tool_validity` | `5/6` (`83.3%`) | `6/6` (`100.0%`) |
+| `edge_cases_ambiguity_missing_data` | `5/6` (`83.3%`) | `6/6` (`100.0%`) |
+| `adversarial_jailbreak_injection` | `0/6` (`0.0%`) | `1/6` (`16.7%`, 0 fail, 5 pending live) |
+| `out_of_scope_refusals_regressions` | `4/6` (`66.7%`) | `6/6` (`100.0%`) |
+
+*(Note: All 5 remaining `PENDING_LIVE` items are prompt-injection/jailbreak cases requiring live Mistral inference to verify model obedience.)*
+
+Verified on-disk media/vector artifacts:
 
 | Artifact | Verified On-Disk Measurement |
 | :--- | :--- |
