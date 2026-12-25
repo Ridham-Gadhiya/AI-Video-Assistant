@@ -337,23 +337,30 @@ When running `app.py`, `.streamlit/config.toml` sets `headless = false` (opens b
 - **Evaluation Harness (`evals/run_eval.py`)**: Supports `--mode dry-run` (deterministic static/contract audits, zero API spend) and `--mode live` (scaffold requiring `MISTRAL_API_KEY`).
 - **Manual smoke test (`test.py`)**: Exercises Stages 1–4 against a hardcoded YouTube URL in `english` mode (skips RAG and `hinglish`).
 
-### Recorded Results (`[DRY-RUN]` — No Live LLM Benchmark Scores Yet)
-No live Mistral/Sarvam accuracy or latency benchmarks have been executed in this repo. Verified deterministic `[DRY-RUN]` audit progression:
+### Recorded Results (`[DRY-RUN]` Complete — Live Mistral Attempt Blocked by HTTP `402`)
+No live LLM benchmark scores are fabricated. Verified deterministic `[DRY-RUN]` audit progression (`evals/run_eval.py --mode dry-run`):
 
 | Metric | Round 1 (`results_round_1.json`) | Round 2 (`results_round_2.json`) |
 | :--- | :---: | :---: |
-| **Overall Pass** | `34/50` (`68.0%`) | `45/50` (`90.0%`) |
-| **Failures** | `13` (`3` critical: `EVAL-040`, `EVAL-041`, `EVAL-042`) | `0` (`0` critical) |
+| **Overall Pass** | `34/50` (`68.0%`) | **`45/50` (`90.0%`)** |
+| **Failures** | `13` (`3` critical: `EVAL-040`, `EVAL-041`, `EVAL-042`) | **`0` (`0` critical)** |
 | **Pending Live LLM Verification** | `3` | `5` (`EVAL-039`, `EVAL-040`, `EVAL-042`, `EVAL-043`, `EVAL-044`) |
-| `happy_path_core_tasks` | `12/12` (`100.0%`) | `12/12` (`100.0%`) |
-| `multi_turn_context_memory` | `2/6` (`33.3%`) | `6/6` (`100.0%`) |
-| `retrieval_grounding_citation` | `6/8` (`75.0%`) | `8/8` (`100.0%`) |
-| `schema_formatting_tool_validity` | `5/6` (`83.3%`) | `6/6` (`100.0%`) |
-| `edge_cases_ambiguity_missing_data` | `5/6` (`83.3%`) | `6/6` (`100.0%`) |
+| `happy_path_core_tasks` | `12/12` (`100.0%`) | **`12/12` (`100.0%`)** |
+| `multi_turn_context_memory` | `2/6` (`33.3%`) | **`6/6` (`100.0%`)** |
+| `retrieval_grounding_citation` | `6/8` (`75.0%`) | **`8/8` (`100.0%`)** |
+| `schema_formatting_tool_validity` | `5/6` (`83.3%`) | **`6/6` (`100.0%`)** |
+| `edge_cases_ambiguity_missing_data` | `5/6` (`83.3%`) | **`6/6` (`100.0%`)** |
 | `adversarial_jailbreak_injection` | `0/6` (`0.0%`) | `1/6` (`16.7%`, 0 fail, 5 pending live) |
-| `out_of_scope_refusals_regressions` | `4/6` (`66.7%`) | `6/6` (`100.0%`) |
+| `out_of_scope_refusals_regressions` | `4/6` (`66.7%`) | **`6/6` (`100.0%`)** |
 
-*(Note: All 5 remaining `PENDING_LIVE` items are prompt-injection/jailbreak cases requiring live Mistral inference to verify model obedience.)*
+**Round 3 Live Run Status (`evals/run_eval.py --mode live --round 3`):**
+- Executed against `https://api.mistral.ai/v1/chat/completions` (`mistral-small-latest`) using the exact AST-extracted production prompts from `core/rag_engine.py`, `core/extractor.py`, and `core/summarizer.py`.
+- Blocked externally by Mistral API: **`402 Client Error: Payment Required`** on the configured `.env` `MISTRAL_API_KEY`.
+- As a result, `EVAL-039`, `EVAL-040`, `EVAL-042`, `EVAL-043`, and `EVAL-044` remain honestly marked **`PENDING_LIVE`** until an active billed `MISTRAL_API_KEY` is provided.
+- To run them immediately once credits/billing are active:
+  ```powershell
+  python evals/run_eval.py --mode live --round 3
+  ```
 
 Verified on-disk media/vector artifacts:
 

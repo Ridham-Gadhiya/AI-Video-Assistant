@@ -4,7 +4,6 @@ from langchain_mistralai import ChatMistralAI
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnableLambda
-from core.vector_store import build_vector_store, load_vector_store, get_retriever
 
 load_dotenv()
 
@@ -66,6 +65,7 @@ def _assemble_chain(retriever, llm):
 
 
 def build_rag_chain(transcript: str):
+    from core.vector_store import build_vector_store, get_retriever
     vector_store = build_vector_store(transcript)
     retriever = get_retriever(vector_store, k=6)
     llm = get_llm()
@@ -73,6 +73,7 @@ def build_rag_chain(transcript: str):
 
 
 def load_rag_chain():
+    from core.vector_store import load_vector_store, get_retriever
     vector_store = load_vector_store()
     retriever = get_retriever(vector_store, k=6)
     llm = get_llm()
