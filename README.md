@@ -334,7 +334,7 @@ When running `app.py`, `.streamlit/config.toml` sets `headless = false` (opens b
 
 ### Evaluation Methodology
 - **50-Question Golden Dataset (`evals/golden_dataset_50.jsonl`)**: Structured JSONL dataset (`EVAL-001`–`EVAL-050`) covering 7 lifecycle categories: `happy_path_core_tasks` (12), `multi_turn_context_memory` (6), `retrieval_grounding_citation` (8), `schema_formatting_tool_validity` (6), `edge_cases_ambiguity_missing_data` (6), `adversarial_jailbreak_injection` (6), and `out_of_scope_refusals_regressions` (6). Each item includes deterministic assertions and LLM-as-judge rubric weights.
-- **Evaluation Harness (`evals/run_eval.py`)**: Supports `--mode dry-run` (deterministic static/contract audits, zero API spend) and `--mode live` (scaffold requiring `MISTRAL_API_KEY`).
+- **Evaluation Harness (`evals/run_eval.py`)**: Supports `--mode dry-run` (deterministic static/contract audits, zero API spend) and `--mode live` (executes the 5 adversarial prompt-injection checks via Mistral API with automatic Groq fallback on HTTP error).
 - **Manual smoke test (`test.py`)**: Exercises Stages 1–4 against a hardcoded YouTube URL in `english` mode (skips RAG and `hinglish`).
 
 ### Recorded Results (50/50 Verified Across `[DRY-RUN]` + Live Adversarial Checks)
